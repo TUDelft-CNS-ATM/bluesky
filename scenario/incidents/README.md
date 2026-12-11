@@ -27,10 +27,3 @@ appear.
 ## Running one
 
     python BlueSky.py --scenfile incidents/incident-linate-2001.scn
-
-## Where they come from
-
-The files are exported from the scenario corpus of an open-source air traffic
-control alerting prototype, where each reconstruction is used as a test case:
-<https://github.com/fbritoferreira/atc-decision-support>. Corrections are
-welcome, either here or there.
