@@ -75,6 +75,11 @@ class StateBased(ConflictDetection):
         # Check for passing through each others zone
         # hPZ can differ per aircraft, get the largest value per aircraft pair
         hpz = np.asarray(np.maximum(np.asmatrix(hpz), np.asmatrix(hpz).transpose()))
+        # Altitudes and zone heights are stored in metres but entered in feet,
+        # so the stored difference between two levels exactly hpz apart rounds
+        # to either side of hpz depending on the level. Shrink the zone by a
+        # micrometre so that such a pair is outside it at every level.
+        hpz = hpz - 1e-6
         with np.errstate(divide='ignore', invalid='ignore'): # prevent division by zero
             tcrosshi = (dalt + hpz) / -dvs
             tcrosslo = (dalt - hpz) / -dvs
