@@ -161,8 +161,9 @@ class Poly(Shape):
 
     def checkInside(self, lat, lon, alt):
         points = np.vstack((lat,lon)).T
-        inside = np.all((self.border.contains_points(points), self.bottom <= alt, alt <= self.top), axis=0)
-        return inside
+        inside = self.border.contains_points(points) & (self.bottom <= alt) & (alt <= self.top)
+        # One point in, one answer out, as Box and Circle give
+        return inside if np.ndim(lat) else inside[0]
 
 
 def get_by_name(name: str) -> Shape|None:
