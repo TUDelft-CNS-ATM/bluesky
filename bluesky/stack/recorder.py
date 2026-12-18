@@ -79,8 +79,7 @@ def saveic(filename: 'word' = ''):
         # Autopilot commands
         # Altitude & VS
         if abs(bs.traf.alt[i] - bs.traf.ap.alt[i]) > 10.0:
-            cmdline = "ALT " + bs.traf.id[i] + \
-                "," + repr(bs.traf.ap.alt[i] / ft)
+            cmdline = f'ALT {bs.traf.id[i]},{bs.traf.ap.alt[i] / ft}'
             f.write(timtxt + cmdline + "\n")
 
             # VS acid,vs
@@ -96,7 +95,7 @@ def saveic(filename: 'word' = ''):
         # Heading as well when heading select
         delhdg = (bs.traf.hdg[i] - bs.traf.ap.trk[i] + 180.0) % 360.0 - 180.0
         if abs(delhdg) > 0.5:
-            cmdline = "HDG " + bs.traf.id[i] + "," + repr(bs.traf.ap.trk[i])
+            cmdline = f'HDG {bs.traf.id[i]},{bs.traf.ap.trk[i]}'
             f.write(timtxt + cmdline + "\n")
 
         # Speed select mode? => Record a speed command
@@ -109,8 +108,7 @@ def saveic(filename: 'word' = ''):
             else:
                 spdcmd = bs.traf.selspd[i]
 
-            cmdline = "SPD " + bs.traf.id[i] + \
-                "," + repr(spdcmd)
+            cmdline = f'SPD {bs.traf.id[i]},{spdcmd}'
             f.write(timtxt + cmdline + "\n")
 
         # DEST acid,dest-apt
@@ -137,19 +135,19 @@ def saveic(filename: 'word' = ''):
             cmdline = "ADDWPT " + bs.traf.id[i] + " "
             wpname = route.wpname[iwp]
             if wpname[: len(bs.traf.id[i])] == bs.traf.id[i]:
-                wpname = repr(route.wplat[iwp]) + "," + repr(route.wplon[iwp])
+                wpname = f'{route.wplat[iwp]},{route.wplon[iwp]}'
             cmdline = cmdline + wpname + ","
 
             if route.wpalt[iwp] >= 0.0:
-                cmdline = cmdline + repr(route.wpalt[iwp] / ft) + ","
+                cmdline += f'{route.wpalt[iwp] / ft},'
             else:
                 cmdline = cmdline + ","
 
             if route.wpspd[iwp] >= 0.0:
                 if route.wpspd[iwp] > 1.0:
-                    cmdline = cmdline + repr(route.wpspd[iwp] / kts)
+                    cmdline += f'{route.wpspd[iwp] / kts}'
                 else:
-                    cmdline = cmdline + repr(route.wpspd[iwp])
+                    cmdline += f'{route.wpspd[iwp]}'
 
             f.write(timtxt + cmdline + "\n")
 
@@ -169,7 +167,7 @@ def setexcept(*commands: 'txt'):
         # All commands should be saved, only skip the bare minimum
         saveexcl = ["INSEDIT", "SAVEIC"]
     else:
-        saveexcl = command
+        saveexcl = list(commands)
     return True
 
 
