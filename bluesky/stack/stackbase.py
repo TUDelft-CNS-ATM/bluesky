@@ -2,6 +2,7 @@
 from itertools import repeat
 
 import bluesky as bs
+from bluesky.core.signal import Signal
 from bluesky.network import subscriber, context as ctx
 from bluesky.stack.cmdparser import command
 
@@ -65,12 +66,11 @@ def checkscen():
 def stack(*cmdlines, sender_id=None):
     """ Stack one or more commands.
         Stacking multiple commands can be done as multiple comma-separated
-        arguments, and/or semicolon-separated within a single string. """
-    for cmdline in cmdlines:
-        cmdline = cmdline.strip()
-        if cmdline:
-            for line in cmdline.split(";"):
-                Stack.cmdstack.append((line, sender_id))
+        arguments, and/or semicolon-separated within a single string.
+
+        Local calls go through the STACK signal, just like stack commands
+        received over the network, so subscribers to STACK see both. """
+    Signal('STACK').emit(*cmdlines, sender_id=sender_id)
 
 
 def forward(*cmdlines, target_id=None):
@@ -114,10 +114,20 @@ def set_scendata(newtime, newcmd):
 
 
 # Register subscriber for stack commands coming from the network
+# Network messages don't pass sender_id: it then comes from the message context
+_FROM_NETWORK = object()
+
+
 @subscriber(topic='STACK')
-def on_stack_received(data):
-    """ Add stack commands coming from the network to the stack. """
-    stack(data, sender_id=ctx.sender_id)
+def on_stack_received(*cmdlines, sender_id=_FROM_NETWORK):
+    """ Add stack commands from a local stack() call or the network to the stack. """
+    if sender_id is _FROM_NETWORK:
+        sender_id = ctx.sender_id
+    for cmdline in cmdlines:
+        cmdline = cmdline.strip()
+        if cmdline:
+            for line in cmdline.split(";"):
+                Stack.cmdstack.append((line, sender_id))
 
 
 @command
